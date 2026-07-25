@@ -3,16 +3,51 @@ import { getSupabaseClient } from '@/storage/database/supabase-client';
 import * as XLSX from 'xlsx';
 import { randomUUID } from 'crypto';
 
-interface ExcelRow {
-  '事业部'?: string;
-  '实施部门'?: string;
-  '合同名称'?: string;
-  '合同金额'?: string | number;
-  '项目投资金额'?: string | number;
-  '服务内容'?: string;
-  '项目所在地区'?: string;
-  '项目所在县区'?: string;
-  '委托单位'?: string;
+// 字段映射：数据库字段 -> 可能的 Excel 表头名称（按优先级排列）
+const FIELD_HEADER_MAP: Record<string, string[]> = {
+  business_division: ['事业部'],
+  implementation_dept: ['实施部门', '部门'],
+  contract_name: ['合同名称', '项目名称', '合同名'],
+  contract_amount: ['合同金额'],
+  project_investment_amount: ['项目投资金额', '投资金额', '项目投资', '项目金额'],
+  service_content: ['服务内容', '服务类型', '服务范围'],
+  project_region: ['项目所在地区', '所在地区', '地区', '地市'],
+  project_county: ['项目所在县区', '所在县区', '县区', '区县'],
+  client_unit: ['委托单位', '建设单位', '业主单位', '甲方'],
+};
+
+function buildHeaderMapping(actualHeaders: string[]): Record<string, string> {
+  const mapping: Record<string, string> = {};
+  const usedHeaders = new Set<string>();
+
+  for (const [dbField, possibleNames] of Object.entries(FIELD_HEADER_MAP)) {
+    for (const name of possibleNames) {
+      // 精确匹配
+      const exactMatch = actualHeaders.find(
+        (h) => h.trim() === name && !usedHeaders.has(h)
+      );
+      if (exactMatch) {
+        mapping[dbField] = exactMatch;
+        usedHeaders.add(exactMatch);
+        break;
+      }
+    }
+    // 如果精确匹配失败，尝试包含匹配
+    if (!mapping[dbField]) {
+      for (const name of possibleNames) {
+        const fuzzyMatch = actualHeaders.find(
+          (h) => h.trim().includes(name) && !usedHeaders.has(h)
+        );
+        if (fuzzyMatch) {
+          mapping[dbField] = fuzzyMatch;
+          usedHeaders.add(fuzzyMatch);
+          break;
+        }
+      }
+    }
+  }
+
+  return mapping;
 }
 
 function parseAmount(value: string | number | undefined | null): string | null {
@@ -21,6 +56,14 @@ function parseAmount(value: string | number | undefined | null): string | null {
   const cleaned = String(value).replace(/[,，￥¥\s]/g, '');
   const num = parseFloat(cleaned);
   return isNaN(num) ? null : num.toFixed(2);
+}
+
+function getCellValue(row: Record<string, unknown>, headerMapping: Record<string, string>, field: string): string {
+  const headerName = headerMapping[field];
+  if (!headerName) return '';
+  const val = row[headerName];
+  if (val === undefined || val === null) return '';
+  return String(val).trim();
 }
 
 export async function POST(request: NextRequest) {
@@ -48,24 +91,33 @@ export async function POST(request: NextRequest) {
     }
 
     const sheet = workbook.Sheets[sheetName];
-    const rows: ExcelRow[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+    const rawRows: Record<string, unknown>[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-    if (rows.length === 0) {
+    if (rawRows.length === 0) {
       return NextResponse.json({ error: 'Excel 文件中没有数据' }, { status: 400 });
     }
 
+    // 获取实际表头并建立映射
+    const actualHeaders = Object.keys(rawRows[0]);
+    const headerMapping = buildHeaderMapping(actualHeaders);
+
+    // 找出未匹配到的字段（用于返回给前端提示）
+    const unmatchedFields = Object.keys(FIELD_HEADER_MAP).filter(
+      (field) => !headerMapping[field]
+    );
+
     const batchId = randomUUID();
-    const records = rows.map((row) => ({
+    const records = rawRows.map((row) => ({
       batch_id: batchId,
-      business_division: String(row['事业部'] || '').trim() || null,
-      implementation_dept: String(row['实施部门'] || '').trim() || null,
-      contract_name: String(row['合同名称'] || '').trim() || null,
-      contract_amount: parseAmount(row['合同金额']),
-      project_investment_amount: parseAmount(row['项目投资金额']),
-      service_content: String(row['服务内容'] || '').trim() || null,
-      project_region: String(row['项目所在地区'] || '').trim() || null,
-      project_county: String(row['项目所在县区'] || '').trim() || null,
-      client_unit: String(row['委托单位'] || '').trim() || null,
+      business_division: getCellValue(row, headerMapping, 'business_division') || null,
+      implementation_dept: getCellValue(row, headerMapping, 'implementation_dept') || null,
+      contract_name: getCellValue(row, headerMapping, 'contract_name') || null,
+      contract_amount: parseAmount(getCellValue(row, headerMapping, 'contract_amount')),
+      project_investment_amount: parseAmount(getCellValue(row, headerMapping, 'project_investment_amount')),
+      service_content: getCellValue(row, headerMapping, 'service_content') || null,
+      project_region: getCellValue(row, headerMapping, 'project_region') || null,
+      project_county: getCellValue(row, headerMapping, 'project_county') || null,
+      client_unit: getCellValue(row, headerMapping, 'client_unit') || null,
     }));
 
     const mode = formData.get('mode');
@@ -76,6 +128,9 @@ export async function POST(request: NextRequest) {
           total: records.length,
           batch_id: batchId,
           preview: records.slice(0, 10),
+          header_mapping: headerMapping,
+          unmatched_fields: unmatchedFields,
+          actual_headers: actualHeaders,
         },
       });
     }
@@ -94,6 +149,8 @@ export async function POST(request: NextRequest) {
         total: records.length,
         imported: data?.length ?? 0,
         batch_id: batchId,
+        header_mapping: headerMapping,
+        unmatched_fields: unmatchedFields,
       },
     });
   } catch (err) {

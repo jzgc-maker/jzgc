@@ -32,6 +32,8 @@ export default function AdminPage() {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [deletingBatch, setDeletingBatch] = useState<string | null>(null);
+  const [headerMapping, setHeaderMapping] = useState<Record<string, string>>({});
+  const [unmatchedFields, setUnmatchedFields] = useState<string[]>([]);
 
   const fetchBatches = useCallback(async () => {
     try {
@@ -72,6 +74,8 @@ export default function AdminPage() {
         setPreview(json.data.preview);
         setPreviewTotal(json.data.total);
         setPreviewBatchId(json.data.batch_id);
+        setHeaderMapping(json.data.header_mapping ?? {});
+        setUnmatchedFields(json.data.unmatched_fields ?? []);
       } else {
         setMessage({ type: 'error', text: json.error || '解析失败' });
         setPendingFile(null);
@@ -100,9 +104,15 @@ export default function AdminPage() {
       const json = await res.json();
 
       if (json.success) {
-        setMessage({ type: 'success', text: `成功导入 ${json.data.imported} 条数据` });
+        const unmapped = json.data.unmatched_fields ?? [];
+        const unmappedMsg = unmapped.length > 0
+          ? `，未识别字段：${unmapped.join('、')}`
+          : '';
+        setMessage({ type: 'success', text: `成功导入 ${json.data.imported} 条数据${unmappedMsg}` });
         setPreview(null);
         setPendingFile(null);
+        setHeaderMapping({});
+        setUnmatchedFields([]);
         fetchBatches();
       } else {
         setMessage({ type: 'error', text: json.error || '导入失败' });
@@ -118,6 +128,8 @@ export default function AdminPage() {
     setPreview(null);
     setPendingFile(null);
     setMessage(null);
+    setHeaderMapping({});
+    setUnmatchedFields([]);
   };
 
   const handleDeleteBatch = async (batchId: string) => {
@@ -231,6 +243,36 @@ export default function AdminPage() {
                   </button>
                 </div>
               </div>
+
+              {/* 字段映射信息 */}
+              <div className="flex flex-wrap gap-2 text-xs">
+                {Object.entries(fieldLabels).map(([key, label]) => {
+                  const matched = headerMapping[key];
+                  const isUnmatched = unmatchedFields.includes(key);
+                  return (
+                    <span
+                      key={key}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded ${
+                        isUnmatched
+                          ? 'bg-red-50 text-red-600 border border-red-200'
+                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      }`}
+                    >
+                      {label}
+                      {isUnmatched ? (
+                        <span className="font-medium">未识别</span>
+                      ) : (
+                        <span className="font-medium">&larr; {matched}</span>
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+              {unmatchedFields.length > 0 && (
+                <p className="text-xs text-red-500">
+                  提示：标记为"未识别"的字段在 Excel 中未找到对应表头，请确认表头名称是否正确。
+                </p>
+              )}
 
               <div className="overflow-x-auto border border-gray-200 rounded-md">
                 <table className="min-w-full text-sm">
