@@ -1,15 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-
-interface FilterOptions {
-  business_divisions: string[];
-  implementation_depts: string[];
-  project_regions: string[];
-  project_counties: string[];
-  client_units: string[];
-}
+import {
+  divisionDeptMap,
+  allDivisions,
+  allDepts,
+  regionCountyMap,
+  allRegions,
+  allCounties,
+} from '@/lib/constants';
 
 interface Record {
   id: number;
@@ -36,14 +36,6 @@ interface QueryResult {
 const PAGE_SIZE = 20;
 
 export default function QueryPage() {
-  const [filters, setFilters] = useState<FilterOptions>({
-    business_divisions: [],
-    implementation_depts: [],
-    project_regions: [],
-    project_counties: [],
-    client_units: [],
-  });
-
   const [selectedFilters, setSelectedFilters] = useState({
     business_division: '',
     implementation_dept: '',
@@ -53,26 +45,43 @@ export default function QueryPage() {
     service_keyword: '',
   });
 
+  const [clientUnits, setClientUnits] = useState<string[]>([]);
   const [result, setResult] = useState<QueryResult | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [filtersLoaded, setFiltersLoaded] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  // 级联：根据选中的事业部计算实施部门选项
+  const deptOptions = useMemo(() => {
+    if (selectedFilters.business_division && divisionDeptMap[selectedFilters.business_division]) {
+      return divisionDeptMap[selectedFilters.business_division];
+    }
+    return allDepts;
+  }, [selectedFilters.business_division]);
+
+  // 级联：根据选中的地区计算县区选项
+  const countyOptions = useMemo(() => {
+    if (selectedFilters.project_region && regionCountyMap[selectedFilters.project_region]) {
+      return regionCountyMap[selectedFilters.project_region];
+    }
+    return allCounties;
+  }, [selectedFilters.project_region]);
 
   useEffect(() => {
-    const fetchFilters = async () => {
+    const fetchClientUnits = async () => {
       try {
         const res = await fetch('/api/records/filters');
         const json = await res.json();
         if (json.success) {
-          setFilters(json.data);
+          setClientUnits(json.data.client_units ?? []);
         }
       } catch {
         // silent
       } finally {
-        setFiltersLoaded(true);
+        setReady(true);
       }
     };
-    fetchFilters();
+    fetchClientUnits();
   }, []);
 
   const fetchRecords = useCallback(async (page: number, currentFilters: typeof selectedFilters) => {
@@ -106,15 +115,14 @@ export default function QueryPage() {
   };
 
   const handleReset = () => {
-    const resetFilters = {
+    setSelectedFilters({
       business_division: '',
       implementation_dept: '',
       project_region: '',
       project_county: '',
       client_unit: '',
       service_keyword: '',
-    };
-    setSelectedFilters(resetFilters);
+    });
     setCurrentPage(1);
     setResult(null);
   };
@@ -122,6 +130,24 @@ export default function QueryPage() {
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     fetchRecords(page, selectedFilters);
+  };
+
+  // 级联更新：切换事业部时重置实施部门
+  const handleDivisionChange = (value: string) => {
+    setSelectedFilters((prev) => ({
+      ...prev,
+      business_division: value,
+      implementation_dept: '',
+    }));
+  };
+
+  // 级联更新：切换地区时重置县区
+  const handleRegionChange = (value: string) => {
+    setSelectedFilters((prev) => ({
+      ...prev,
+      project_region: value,
+      project_county: '',
+    }));
   };
 
   const updateFilter = (key: string, value: string) => {
@@ -134,6 +160,9 @@ export default function QueryPage() {
     if (isNaN(num)) return value;
     return num.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
+
+  const selectClass =
+    'w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent appearance-none';
 
   return (
     <div className="min-h-screen bg-[#f8fafc]">
@@ -154,76 +183,92 @@ export default function QueryPage() {
         {/* Filters */}
         <section className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* 事业部 */}
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1.5">事业部</label>
               <select
                 value={selectedFilters.business_division}
-                onChange={(e) => updateFilter('business_division', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+                onChange={(e) => handleDivisionChange(e.target.value)}
+                className={selectClass}
               >
                 <option value="">全部</option>
-                {filters.business_divisions.map((v) => (
+                {allDivisions.map((v) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>
             </div>
 
+            {/* 实施部门（级联） */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">实施部门</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">
+                实施部门
+                {selectedFilters.business_division && (
+                  <span className="text-sky-500 ml-1">({selectedFilters.business_division})</span>
+                )}
+              </label>
               <select
                 value={selectedFilters.implementation_dept}
                 onChange={(e) => updateFilter('implementation_dept', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+                className={selectClass}
               >
                 <option value="">全部</option>
-                {filters.implementation_depts.map((v) => (
+                {deptOptions.map((v) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>
             </div>
 
+            {/* 项目所在地区 */}
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1.5">项目所在地区</label>
               <select
                 value={selectedFilters.project_region}
-                onChange={(e) => updateFilter('project_region', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+                onChange={(e) => handleRegionChange(e.target.value)}
+                className={selectClass}
               >
                 <option value="">全部</option>
-                {filters.project_regions.map((v) => (
+                {allRegions.map((v) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>
             </div>
 
+            {/* 项目所在县区（级联） */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">项目所在县区</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">
+                项目所在县区
+                {selectedFilters.project_region && (
+                  <span className="text-sky-500 ml-1">({selectedFilters.project_region})</span>
+                )}
+              </label>
               <select
                 value={selectedFilters.project_county}
                 onChange={(e) => updateFilter('project_county', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+                className={selectClass}
               >
                 <option value="">全部</option>
-                {filters.project_counties.map((v) => (
+                {countyOptions.map((v) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>
             </div>
 
+            {/* 委托单位 */}
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1.5">委托单位</label>
               <select
                 value={selectedFilters.client_unit}
                 onChange={(e) => updateFilter('client_unit', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
+                className={selectClass}
               >
                 <option value="">全部</option>
-                {filters.client_units.map((v) => (
+                {clientUnits.map((v) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>
             </div>
 
+            {/* 服务内容关键词 */}
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1.5">服务内容（关键词）</label>
               <input
@@ -254,7 +299,7 @@ export default function QueryPage() {
         </section>
 
         {/* Results */}
-        <section className="bg-white rounded-lg border border-gray-200">
+        <section className="bg-white rounded-lg border border-gray-200 relative">
           {result && (
             <div className="px-4 sm:px-6 py-3 border-b border-gray-100 flex items-center justify-between">
               <p className="text-sm text-gray-500">
@@ -266,7 +311,7 @@ export default function QueryPage() {
             </div>
           )}
 
-          {!filtersLoaded ? (
+          {!ready ? (
             <div className="flex items-center justify-center py-16">
               <svg className="w-5 h-5 animate-spin text-gray-400" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -411,7 +456,7 @@ export default function QueryPage() {
           )}
 
           {loading && (
-            <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
+            <div className="absolute inset-0 bg-white/60 flex items-center justify-center rounded-lg">
               <svg className="w-5 h-5 animate-spin text-gray-400" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
