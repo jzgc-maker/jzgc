@@ -62,4 +62,24 @@
 ## UI 设计与组件规范 (UI & Styling Standards)
 
 - 模板默认预装核心组件库 `shadcn/ui`，位于`src/components/ui/`目录下
-- Next.js 项目**必须默认**采用 shadcn/ui 组件、风格和规范，**除非用户指定用其他的组件和规范。**
+- Next.js 项目**必须默认**采用 shadcn/ui 组件、风格和规范，**除非用户指定用其他的组件和环境。**
+
+## 业务模块
+
+### 页面路由
+- `/` — 首页，提供"数据查询"和"数据管理"两个入口
+- `/query` — 查询端，多维度筛选查询业绩数据，结果不含"合同金额"字段
+- `/admin` — 管理端，上传Excel导入数据、查看/删除批次（前端密码保护: admin123）
+
+### API 接口
+- `POST /api/records/upload` — 上传Excel文件，支持 preview/import 两种模式
+- `GET /api/records` — 分页查询业绩记录，支持多条件筛选
+- `GET /api/records/filters` — 获取各字段的去重选项（用于下拉筛选）
+- `GET /api/records/batches` — 获取已导入批次列表
+- `DELETE /api/records/batches/[batchId]` — 删除指定批次数据
+
+### 数据库
+- 使用 Supabase (PostgreSQL)
+- 表: `performance_records` — 业绩记录表
+- 客户端: `src/storage/database/supabase-client.ts`
+- Schema: `src/storage/database/shared/schema.ts`
