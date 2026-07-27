@@ -399,6 +399,7 @@ export default function QueryPage() {
                         <span className="text-gray-400 tabular-nums mr-1.5">{(result.page - 1) * result.page_size + index + 1}.</span>
                         {record.contract_name ?? '未命名合同'}
                       </h3>
+                      <span className="text-xs text-gray-400 whitespace-nowrap">项目投资金额（万元）</span>
                       <span className="text-sm font-medium text-sky-600 whitespace-nowrap tabular-nums">
                         {formatAmount(record.project_investment_amount)}
                       </span>
