@@ -112,6 +112,49 @@ export default function QueryPage() {
     setResult(null);
   };
 
+  const hasActiveFilter = Object.entries(selectedFilters).some(
+    ([key, value]) => key !== 'service_keyword' && value !== ''
+  ) || selectedFilters.service_keyword.trim() !== '';
+
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    if (!hasActiveFilter) return;
+    setDownloading(true);
+    try {
+      const params = new URLSearchParams();
+      if (selectedFilters.project_region) params.set('project_region', selectedFilters.project_region);
+      if (selectedFilters.project_county) params.set('project_county', selectedFilters.project_county);
+      if (selectedFilters.implementation_dept) params.set('implementation_dept', selectedFilters.implementation_dept);
+      if (selectedFilters.service_category) params.set('service_category', selectedFilters.service_category);
+      if (selectedFilters.service_keyword.trim()) params.set('service_keyword', selectedFilters.service_keyword.trim());
+      if (selectedFilters.investment_range) {
+        const range = INVESTMENT_RANGE_OPTIONS[parseInt(selectedFilters.investment_range, 10)];
+        if (range) {
+          params.set('investment_min', String(range.min));
+          if (range.max !== null) params.set('investment_max', String(range.max));
+        }
+      }
+      const res = await fetch(`/api/records/download?${params.toString()}`);
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || '下载失败');
+        return;
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `业绩数据_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert('下载失败，请重试');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     fetchRecords(page, selectedFilters);
@@ -265,6 +308,14 @@ export default function QueryPage() {
               className="px-4 py-2 text-sm text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
             >
               重置
+            </button>
+            <button
+              onClick={handleDownload}
+              disabled={!hasActiveFilter || downloading}
+              className="ml-auto px-4 py-2 text-sm text-white bg-emerald-500 rounded-md hover:bg-emerald-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              title={hasActiveFilter ? '导出当前筛选结果为Excel' : '请先设置筛选条件'}
+            >
+              {downloading ? '导出中...' : '下载结果'}
             </button>
           </div>
         </section>
