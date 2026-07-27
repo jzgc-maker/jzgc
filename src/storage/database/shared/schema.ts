@@ -17,7 +17,7 @@ export const performanceRecords = pgTable(
     contract_amount: numeric("contract_amount", { precision: 15, scale: 2 }),
     project_investment_amount: numeric("project_investment_amount", { precision: 15, scale: 2 }),
     service_content: text("service_content"),
-    project_category: varchar("project_category", { length: 255 }),
+    service_category: varchar("service_category", { length: 255 }),
     project_region: varchar("project_region", { length: 255 }),
     project_county: varchar("project_county", { length: 255 }),
     client_unit: varchar("client_unit", { length: 255 }),
@@ -30,7 +30,7 @@ export const performanceRecords = pgTable(
     index("perf_project_region_idx").on(table.project_region),
     index("perf_project_county_idx").on(table.project_county),
     index("perf_client_unit_idx").on(table.client_unit),
-    index("perf_project_category_idx").on(table.project_category),
+    index("perf_service_category_idx").on(table.service_category),
     index("perf_created_at_idx").on(table.created_at),
   ]
 );

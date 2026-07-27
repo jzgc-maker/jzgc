@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
     const client = getSupabaseClient();
 
-    const selectFields = 'id, batch_id, business_division, implementation_dept, contract_name, project_investment_amount, service_content, project_category, project_region, project_county, client_unit, created_at';
+    const selectFields = 'id, batch_id, business_division, implementation_dept, contract_name, project_investment_amount, service_content, service_category, project_region, project_county, client_unit, created_at';
 
     let query = client
       .from('performance_records')

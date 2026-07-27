@@ -19,7 +19,7 @@ interface Record {
   contract_name: string | null;
   project_investment_amount: string | null;
   service_content: string | null;
-  project_category: string | null;
+  service_category: string | null;
   project_region: string | null;
   project_county: string | null;
   client_unit: string | null;
@@ -224,9 +224,9 @@ export default function QueryPage() {
               </select>
             </div>
 
-            {/* 项目类别 */}
+            {/* 服务类别 */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">项目类别</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">服务类别</label>
               <select
                 value={selectedFilters.service_type}
                 onChange={(e) => updateFilter('service_type', e.target.value)}
@@ -315,7 +315,7 @@ export default function QueryPage() {
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">合同名称</th>
                       <th className="px-3 py-2.5 text-right text-xs font-medium text-gray-500 whitespace-nowrap">项目投资金额</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">服务内容</th>
-                      <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">项目类别</th>
+                      <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">服务类别</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">项目所在地区</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">项目所在县区</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">委托单位</th>
@@ -329,7 +329,7 @@ export default function QueryPage() {
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap max-w-[200px] truncate" title={record.contract_name ?? ''}>{record.contract_name ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 text-right whitespace-nowrap tabular-nums">{formatAmount(record.project_investment_amount)}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap max-w-[200px] truncate" title={record.service_content ?? ''}>{record.service_content ?? '-'}</td>
-                        <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.project_category ?? '-'}</td>
+                        <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.service_category ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.project_region ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.project_county ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap max-w-[150px] truncate" title={record.client_unit ?? ''}>{record.client_unit ?? '-'}</td>
@@ -372,10 +372,10 @@ export default function QueryPage() {
                         <p className="text-gray-600 line-clamp-2">{record.service_content}</p>
                       </div>
                     )}
-                    {record.project_category && (
+                    {record.service_category && (
                       <div className="text-xs">
-                        <span className="text-gray-400">项目类别</span>
-                        <p className="text-gray-600">{record.project_category}</p>
+                        <span className="text-gray-400">服务类别</span>
+                        <p className="text-gray-600">{record.service_category}</p>
                       </div>
                     )}
                   </div>
