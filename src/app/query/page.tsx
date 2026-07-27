@@ -6,6 +6,9 @@ import {
   regionCountyMap,
   allRegions,
   allCounties,
+  DEPARTMENT_OPTIONS,
+  INVESTMENT_RANGE_OPTIONS,
+  SERVICE_TYPE_OPTIONS,
 } from '@/lib/constants';
 
 interface Record {
@@ -36,11 +39,12 @@ export default function QueryPage() {
   const [selectedFilters, setSelectedFilters] = useState({
     project_region: '',
     project_county: '',
-    client_unit: '',
+    implementation_dept: '',
+    investment_range: '',
+    service_type: '',
     service_keyword: '',
   });
 
-  const [clientUnits, setClientUnits] = useState<string[]>([]);
   const [result, setResult] = useState<QueryResult | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -55,20 +59,7 @@ export default function QueryPage() {
   }, [selectedFilters.project_region]);
 
   useEffect(() => {
-    const fetchClientUnits = async () => {
-      try {
-        const res = await fetch('/api/records/filters');
-        const json = await res.json();
-        if (json.success) {
-          setClientUnits(json.data.client_units ?? []);
-        }
-      } catch {
-        // silent
-      } finally {
-        setReady(true);
-      }
-    };
-    fetchClientUnits();
+    setReady(true);
   }, []);
 
   const fetchRecords = useCallback(async (page: number, currentFilters: typeof selectedFilters) => {
@@ -77,8 +68,16 @@ export default function QueryPage() {
       const params = new URLSearchParams();
       if (currentFilters.project_region) params.set('project_region', currentFilters.project_region);
       if (currentFilters.project_county) params.set('project_county', currentFilters.project_county);
-      if (currentFilters.client_unit) params.set('client_unit', currentFilters.client_unit);
+      if (currentFilters.implementation_dept) params.set('implementation_dept', currentFilters.implementation_dept);
+      if (currentFilters.service_type) params.set('service_type', currentFilters.service_type);
       if (currentFilters.service_keyword) params.set('service_keyword', currentFilters.service_keyword);
+      if (currentFilters.investment_range) {
+        const range = INVESTMENT_RANGE_OPTIONS[parseInt(currentFilters.investment_range, 10)];
+        if (range) {
+          params.set('investment_min', String(range.min));
+          if (range.max !== null) params.set('investment_max', String(range.max));
+        }
+      }
       params.set('page', String(page));
       params.set('page_size', String(PAGE_SIZE));
 
@@ -103,7 +102,9 @@ export default function QueryPage() {
     setSelectedFilters({
       project_region: '',
       project_county: '',
-      client_unit: '',
+      implementation_dept: '',
+      investment_range: '',
+      service_type: '',
       service_keyword: '',
     });
     setCurrentPage(1);
@@ -194,14 +195,44 @@ export default function QueryPage() {
 
             {/* 委托单位 */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">委托单位</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">实施部门</label>
               <select
-                value={selectedFilters.client_unit}
-                onChange={(e) => updateFilter('client_unit', e.target.value)}
+                value={selectedFilters.implementation_dept}
+                onChange={(e) => updateFilter('implementation_dept', e.target.value)}
                 className={selectClass}
               >
                 <option value="">全部</option>
-                {clientUnits.map((v) => (
+                {DEPARTMENT_OPTIONS.map((v) => (
+                  <option key={v} value={v}>{v}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 投资金额 */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">投资金额</label>
+              <select
+                value={selectedFilters.investment_range}
+                onChange={(e) => updateFilter('investment_range', e.target.value)}
+                className={selectClass}
+              >
+                <option value="">全部</option>
+                {INVESTMENT_RANGE_OPTIONS.map((v, i) => (
+                  <option key={v.label} value={String(i)}>{v.label}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 服务内容类型 */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">服务内容</label>
+              <select
+                value={selectedFilters.service_type}
+                onChange={(e) => updateFilter('service_type', e.target.value)}
+                className={selectClass}
+              >
+                <option value="">全部</option>
+                {SERVICE_TYPE_OPTIONS.map((v) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>

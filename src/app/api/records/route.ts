@@ -11,6 +11,9 @@ export async function GET(request: NextRequest) {
     const projectCounty = searchParams.get('project_county');
     const clientUnit = searchParams.get('client_unit');
     const serviceKeyword = searchParams.get('service_keyword');
+    const serviceType = searchParams.get('service_type');
+    const investmentMin = searchParams.get('investment_min');
+    const investmentMax = searchParams.get('investment_max');
     const page = parseInt(searchParams.get('page') || '1', 10);
     const pageSize = parseInt(searchParams.get('page_size') || '20', 10);
 
@@ -39,6 +42,21 @@ export async function GET(request: NextRequest) {
     }
     if (serviceKeyword) {
       query = query.ilike('service_content', `%${serviceKeyword}%`);
+    }
+    if (serviceType) {
+      query = query.ilike('service_content', `%${serviceType}%`);
+    }
+    if (investmentMin) {
+      const min = parseFloat(investmentMin);
+      if (!isNaN(min)) {
+        query = query.gte('project_investment_amount', min);
+      }
+    }
+    if (investmentMax) {
+      const max = parseFloat(investmentMax);
+      if (!isNaN(max)) {
+        query = query.lte('project_investment_amount', max);
+      }
     }
 
     const offset = (page - 1) * pageSize;

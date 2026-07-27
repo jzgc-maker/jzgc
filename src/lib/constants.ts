@@ -1,3 +1,25 @@
+// 实施部门选项
+export const DEPARTMENT_OPTIONS = [
+  '咨询一部', '咨询二部', '咨询三部', '咨询四部', '咨询五部',
+  '投融资咨询部', '合规管理咨询部', 'BIM与绿建中心', '区域经济研究中心',
+  '项管一部', '项管二部', '工程监理部',
+  '造价一部', '造价二部', '造价三部', '造价四部', '造价五部', '赣州分公司',
+];
+
+// 投资金额区间（单位：万元）
+export const INVESTMENT_RANGE_OPTIONS = [
+  { label: '1亿以下', min: 0, max: 10000 },
+  { label: '1亿-5亿', min: 10000, max: 50000 },
+  { label: '5亿-10亿', min: 50000, max: 100000 },
+  { label: '10亿以上', min: 100000, max: null },
+];
+
+// 服务内容类型
+export const SERVICE_TYPE_OPTIONS = [
+  '咨询评估', '规划', '招标代理', '投融资咨询', '管理咨询',
+  'BIM及绿建', '造价', '跟踪审计', '全过程咨询', '工程监理',
+];
+
 // 项目所在地区 → 县区 级联映射（江西省）
 export const regionCountyMap: Record<string, string[]> = {
   '省直': [
