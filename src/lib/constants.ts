@@ -15,9 +15,9 @@ export const INVESTMENT_RANGE_OPTIONS = [
   { label: '10亿以上', min: 100000, max: null },
 ];
 
-// 服务内容类型
-export const SERVICE_TYPE_OPTIONS = [
-  '咨询评估', '规划', '招标代理', '投融资咨询', '管理咨询',
+// 服务类别选项
+export const SERVICE_CATEGORY_OPTIONS = [
+  '咨询评估', '规划', '其他', '投融资咨询', '管理咨询',
   'BIM及绿建', '造价', '跟踪审计', '全过程咨询', '工程监理',
 ];
 

@@ -8,7 +8,7 @@ import {
   allCounties,
   DEPARTMENT_OPTIONS,
   INVESTMENT_RANGE_OPTIONS,
-  SERVICE_TYPE_OPTIONS,
+  SERVICE_CATEGORY_OPTIONS,
 } from '@/lib/constants';
 
 interface Record {
@@ -42,7 +42,7 @@ export default function QueryPage() {
     project_county: '',
     implementation_dept: '',
     investment_range: '',
-    service_type: '',
+    service_category: '',
     service_keyword: '',
   });
 
@@ -70,7 +70,7 @@ export default function QueryPage() {
       if (currentFilters.project_region) params.set('project_region', currentFilters.project_region);
       if (currentFilters.project_county) params.set('project_county', currentFilters.project_county);
       if (currentFilters.implementation_dept) params.set('implementation_dept', currentFilters.implementation_dept);
-      if (currentFilters.service_type) params.set('service_type', currentFilters.service_type);
+      if (currentFilters.service_category) params.set('service_category', currentFilters.service_category);
       if (currentFilters.service_keyword) params.set('service_keyword', currentFilters.service_keyword);
       if (currentFilters.investment_range) {
         const range = INVESTMENT_RANGE_OPTIONS[parseInt(currentFilters.investment_range, 10)];
@@ -105,7 +105,7 @@ export default function QueryPage() {
       project_county: '',
       implementation_dept: '',
       investment_range: '',
-      service_type: '',
+      service_category: '',
       service_keyword: '',
     });
     setCurrentPage(1);
@@ -228,12 +228,12 @@ export default function QueryPage() {
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1.5">服务类别</label>
               <select
-                value={selectedFilters.service_type}
-                onChange={(e) => updateFilter('service_type', e.target.value)}
+                value={selectedFilters.service_category}
+                onChange={(e) => updateFilter('service_category', e.target.value)}
                 className={selectClass}
               >
                 <option value="">全部</option>
-                {SERVICE_TYPE_OPTIONS.map((v) => (
+                {SERVICE_CATEGORY_OPTIONS.map((v) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>

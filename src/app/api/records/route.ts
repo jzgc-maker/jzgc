@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const projectCounty = searchParams.get('project_county');
     const clientUnit = searchParams.get('client_unit');
     const serviceKeyword = searchParams.get('service_keyword');
-    const serviceType = searchParams.get('service_type');
+    const serviceCategory = searchParams.get('service_category');
     const investmentMin = searchParams.get('investment_min');
     const investmentMax = searchParams.get('investment_max');
     const page = parseInt(searchParams.get('page') || '1', 10);
@@ -43,8 +43,8 @@ export async function GET(request: NextRequest) {
     if (serviceKeyword) {
       query = query.ilike('service_content', `%${serviceKeyword}%`);
     }
-    if (serviceType) {
-      query = query.ilike('service_content', `%${serviceType}%`);
+    if (serviceCategory) {
+      query = query.eq('service_category', serviceCategory);
     }
     if (investmentMin) {
       const min = parseFloat(investmentMin);
