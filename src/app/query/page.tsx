@@ -3,9 +3,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import {
-  divisionDeptMap,
-  allDivisions,
-  allDepts,
   regionCountyMap,
   allRegions,
   allCounties,
@@ -37,8 +34,6 @@ const PAGE_SIZE = 20;
 
 export default function QueryPage() {
   const [selectedFilters, setSelectedFilters] = useState({
-    business_division: '',
-    implementation_dept: '',
     project_region: '',
     project_county: '',
     client_unit: '',
@@ -50,14 +45,6 @@ export default function QueryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
-
-  // 级联：根据选中的事业部计算实施部门选项
-  const deptOptions = useMemo(() => {
-    if (selectedFilters.business_division && divisionDeptMap[selectedFilters.business_division]) {
-      return divisionDeptMap[selectedFilters.business_division];
-    }
-    return allDepts;
-  }, [selectedFilters.business_division]);
 
   // 级联：根据选中的地区计算县区选项
   const countyOptions = useMemo(() => {
@@ -88,8 +75,6 @@ export default function QueryPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (currentFilters.business_division) params.set('business_division', currentFilters.business_division);
-      if (currentFilters.implementation_dept) params.set('implementation_dept', currentFilters.implementation_dept);
       if (currentFilters.project_region) params.set('project_region', currentFilters.project_region);
       if (currentFilters.project_county) params.set('project_county', currentFilters.project_county);
       if (currentFilters.client_unit) params.set('client_unit', currentFilters.client_unit);
@@ -116,8 +101,6 @@ export default function QueryPage() {
 
   const handleReset = () => {
     setSelectedFilters({
-      business_division: '',
-      implementation_dept: '',
       project_region: '',
       project_county: '',
       client_unit: '',
@@ -130,15 +113,6 @@ export default function QueryPage() {
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     fetchRecords(page, selectedFilters);
-  };
-
-  // 级联更新：切换事业部时重置实施部门
-  const handleDivisionChange = (value: string) => {
-    setSelectedFilters((prev) => ({
-      ...prev,
-      business_division: value,
-      implementation_dept: '',
-    }));
   };
 
   // 级联更新：切换地区时重置县区
@@ -183,41 +157,6 @@ export default function QueryPage() {
         {/* Filters */}
         <section className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* 事业部 */}
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">事业部</label>
-              <select
-                value={selectedFilters.business_division}
-                onChange={(e) => handleDivisionChange(e.target.value)}
-                className={selectClass}
-              >
-                <option value="">全部</option>
-                {allDivisions.map((v) => (
-                  <option key={v} value={v}>{v}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* 实施部门（级联） */}
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">
-                实施部门
-                {selectedFilters.business_division && (
-                  <span className="text-sky-500 ml-1">({selectedFilters.business_division})</span>
-                )}
-              </label>
-              <select
-                value={selectedFilters.implementation_dept}
-                onChange={(e) => updateFilter('implementation_dept', e.target.value)}
-                className={selectClass}
-              >
-                <option value="">全部</option>
-                {deptOptions.map((v) => (
-                  <option key={v} value={v}>{v}</option>
-                ))}
-              </select>
-            </div>
-
             {/* 项目所在地区 */}
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1.5">项目所在地区</label>

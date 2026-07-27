@@ -1,37 +1,3 @@
-// 事业部 → 实施部门 级联映射
-export const divisionDeptMap: Record<string, string[]> = {
-  '咨询事业部': [
-    '咨询一部',
-    '咨询二部',
-    '咨询三部',
-    '咨询四部',
-    '咨询五部',
-    '投融资咨询部',
-    '合规管理咨询部',
-    'BIM与绿建中心',
-    '区域经济研究中心',
-  ],
-  '项管事业部': [
-    '项管一部',
-    '项管二部',
-    '工程监理部',
-  ],
-  '造价事业部': [
-    '造价一部',
-    '造价二部',
-    '造价三部',
-    '造价四部',
-    '造价五部',
-    '赣州分公司',
-  ],
-};
-
-// 所有事业部列表
-export const allDivisions = Object.keys(divisionDeptMap);
-
-// 所有实施部门列表（去重）
-export const allDepts = [...new Set(Object.values(divisionDeptMap).flat())];
-
 // 项目所在地区 → 县区 级联映射（江西省）
 export const regionCountyMap: Record<string, string[]> = {
   '省直': [
