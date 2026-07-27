@@ -309,27 +309,23 @@ export default function QueryPage() {
                 <table className="min-w-full text-sm">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">事业部</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">实施部门</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">合同名称</th>
                       <th className="px-3 py-2.5 text-right text-xs font-medium text-gray-500 whitespace-nowrap">项目投资金额</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">服务内容</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">项目所在地区</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">项目所在县区</th>
-                      <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">委托单位</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {result.records.map((record) => (
                       <tr key={record.id} className="hover:bg-gray-50">
-                        <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.business_division ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.implementation_dept ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap max-w-[200px] truncate" title={record.contract_name ?? ''}>{record.contract_name ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 text-right whitespace-nowrap tabular-nums">{formatAmount(record.project_investment_amount)}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap max-w-[200px] truncate" title={record.service_content ?? ''}>{record.service_content ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.project_region ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.project_county ?? '-'}</td>
-                        <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap max-w-[150px] truncate" title={record.client_unit ?? ''}>{record.client_unit ?? '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -350,20 +346,12 @@ export default function QueryPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                       <div>
-                        <span className="text-gray-400">事业部</span>
-                        <p className="text-gray-700 truncate">{record.business_division ?? '-'}</p>
-                      </div>
-                      <div>
                         <span className="text-gray-400">实施部门</span>
                         <p className="text-gray-700 truncate">{record.implementation_dept ?? '-'}</p>
                       </div>
                       <div>
                         <span className="text-gray-400">地区</span>
                         <p className="text-gray-700 truncate">{record.project_region ?? '-'} {record.project_county ?? ''}</p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400">委托单位</span>
-                        <p className="text-gray-700 truncate">{record.client_unit ?? '-'}</p>
                       </div>
                     </div>
                     {record.service_content && (

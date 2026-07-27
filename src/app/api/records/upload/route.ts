@@ -5,15 +5,12 @@ import { randomUUID } from 'crypto';
 
 // 字段映射：数据库字段 -> 可能的 Excel 表头名称（按优先级排列）
 const FIELD_HEADER_MAP: Record<string, string[]> = {
-  business_division: ['事业部'],
   implementation_dept: ['实施部门', '部门'],
   contract_name: ['合同名称', '项目名称', '合同名'],
-  contract_amount: ['合同金额'],
   project_investment_amount: ['项目投资金额', '投资金额', '项目投资', '项目金额'],
   service_content: ['服务内容', '服务类型', '服务范围'],
   project_region: ['项目所在地区', '所在地区', '地区', '地市'],
   project_county: ['项目所在县区', '所在县区', '县区', '区县'],
-  client_unit: ['委托单位', '建设单位', '业主单位', '甲方'],
 };
 
 function buildHeaderMapping(actualHeaders: string[]): Record<string, string> {
@@ -109,15 +106,12 @@ export async function POST(request: NextRequest) {
     const batchId = randomUUID();
     const records = rawRows.map((row) => ({
       batch_id: batchId,
-      business_division: getCellValue(row, headerMapping, 'business_division') || null,
       implementation_dept: getCellValue(row, headerMapping, 'implementation_dept') || null,
       contract_name: getCellValue(row, headerMapping, 'contract_name') || null,
-      contract_amount: parseAmount(getCellValue(row, headerMapping, 'contract_amount')),
       project_investment_amount: parseAmount(getCellValue(row, headerMapping, 'project_investment_amount')),
       service_content: getCellValue(row, headerMapping, 'service_content') || null,
       project_region: getCellValue(row, headerMapping, 'project_region') || null,
       project_county: getCellValue(row, headerMapping, 'project_county') || null,
-      client_unit: getCellValue(row, headerMapping, 'client_unit') || null,
     }));
 
     const mode = formData.get('mode');
