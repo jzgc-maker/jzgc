@@ -17,6 +17,7 @@ interface PreviewRow {
   contract_amount: string | null;
   project_investment_amount: string | null;
   service_content: string | null;
+  project_category: string | null;
   project_region: string | null;
   project_county: string | null;
   client_unit: string | null;
@@ -159,6 +160,7 @@ export default function AdminPage() {
     contract_amount: '合同金额',
     project_investment_amount: '项目投资金额',
     service_content: '服务内容',
+    project_category: '项目类别',
     project_region: '项目所在地区',
     project_county: '项目所在县区',
     client_unit: '委托单位',
