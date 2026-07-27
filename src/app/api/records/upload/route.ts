@@ -156,18 +156,27 @@ export async function POST(request: NextRequest) {
     }
 
     const client = getSupabaseClient();
-    const { data, error } = await client
-      .from('performance_records')
-      .insert(records)
-      .select('id');
 
-    if (error) throw new Error(`导入失败: ${error.message}`);
+    // Supabase 单次 insert 最多 1000 行，需分批插入
+    const BATCH_SIZE = 1000;
+    let totalInserted = 0;
+
+    for (let i = 0; i < records.length; i += BATCH_SIZE) {
+      const batch = records.slice(i, i + BATCH_SIZE);
+      const { data, error } = await client
+        .from('performance_records')
+        .insert(batch)
+        .select('id');
+
+      if (error) throw new Error(`导入失败: ${error.message}`);
+      totalInserted += data?.length ?? 0;
+    }
 
     return NextResponse.json({
       success: true,
       data: {
         total: records.length,
-        imported: data?.length ?? 0,
+        imported: totalInserted,
         batch_id: batchId,
         header_mapping: headerMapping,
         unmatched_fields: unmatchedFields,
