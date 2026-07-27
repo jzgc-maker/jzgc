@@ -154,12 +154,15 @@ export default function AdminPage() {
   };
 
   const fieldLabels: Record<string, string> = {
+    business_division: '事业部',
     implementation_dept: '实施部门',
     contract_name: '合同名称',
+    contract_amount: '合同金额',
     project_investment_amount: '项目投资金额',
     service_content: '服务内容',
     project_region: '项目所在地区',
     project_county: '项目所在县区',
+    client_unit: '委托单位',
   };
 
   return (
