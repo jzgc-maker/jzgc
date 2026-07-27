@@ -223,9 +223,9 @@ export default function QueryPage() {
               </select>
             </div>
 
-            {/* 服务内容类型 */}
+            {/* 项目类别 */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">服务内容</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">项目类别</label>
               <select
                 value={selectedFilters.service_type}
                 onChange={(e) => updateFilter('service_type', e.target.value)}
@@ -309,7 +309,7 @@ export default function QueryPage() {
                 <table className="min-w-full text-sm">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">事业部</th>
+                      <th className="px-3 py-2.5 text-center text-xs font-medium text-gray-500 whitespace-nowrap w-12">序号</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">实施部门</th>
                       <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 whitespace-nowrap">合同名称</th>
                       <th className="px-3 py-2.5 text-right text-xs font-medium text-gray-500 whitespace-nowrap">项目投资金额</th>
@@ -320,9 +320,9 @@ export default function QueryPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {result.records.map((record) => (
+                    {result.records.map((record, index) => (
                       <tr key={record.id} className="hover:bg-gray-50">
-                        <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.business_division ?? '-'}</td>
+                        <td className="px-3 py-2.5 text-gray-500 text-center tabular-nums">{(result.page - 1) * result.page_size + index + 1}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{record.implementation_dept ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap max-w-[200px] truncate" title={record.contract_name ?? ''}>{record.contract_name ?? '-'}</td>
                         <td className="px-3 py-2.5 text-gray-700 text-right whitespace-nowrap tabular-nums">{formatAmount(record.project_investment_amount)}</td>
@@ -338,10 +338,11 @@ export default function QueryPage() {
 
               {/* Mobile Cards */}
               <div className="lg:hidden divide-y divide-gray-100">
-                {result.records.map((record) => (
+                {result.records.map((record, index) => (
                   <div key={record.id} className="p-4 space-y-2">
                     <div className="flex justify-between items-start">
                       <h3 className="text-sm font-medium text-slate-800 line-clamp-2 flex-1 mr-2">
+                        <span className="text-gray-400 tabular-nums mr-1.5">{(result.page - 1) * result.page_size + index + 1}.</span>
                         {record.contract_name ?? '未命名合同'}
                       </h3>
                       <span className="text-sm font-medium text-sky-600 whitespace-nowrap tabular-nums">
@@ -349,10 +350,6 @@ export default function QueryPage() {
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                      <div>
-                        <span className="text-gray-400">事业部</span>
-                        <p className="text-gray-700 truncate">{record.business_division ?? '-'}</p>
-                      </div>
                       <div>
                         <span className="text-gray-400">实施部门</span>
                         <p className="text-gray-700 truncate">{record.implementation_dept ?? '-'}</p>

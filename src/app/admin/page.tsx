@@ -154,7 +154,6 @@ export default function AdminPage() {
   };
 
   const fieldLabels: Record<string, string> = {
-    business_division: '事业部',
     implementation_dept: '实施部门',
     contract_name: '合同名称',
     contract_amount: '合同金额',
@@ -191,7 +190,7 @@ export default function AdminPage() {
         <section className="bg-white rounded-lg border border-gray-200 p-6">
           <h2 className="text-base font-medium text-slate-800 mb-4">上传数据</h2>
           <p className="text-sm text-gray-500 mb-4">
-            支持 .xlsx / .xls 格式，表头需包含：事业部、实施部门、合同名称、合同金额、项目投资金额、服务内容、项目所在地区、项目所在县区、委托单位
+            支持 .xlsx / .xls 格式，表头需包含：实施部门、合同名称、合同金额、项目投资金额、服务内容、项目所在地区、项目所在县区、委托单位
           </p>
 
           {!preview ? (
