@@ -84,6 +84,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '仅支持 .xlsx 和 .xls 格式' }, { status: 400 });
     }
 
+    // 文件大小限制：10MB
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: `文件过大（${(file.size / 1024 / 1024).toFixed(1)}MB），请上传 10MB 以内的文件。如有大量数据，请分批上传。` },
+        { status: 400 }
+      );
+    }
+
     const buffer = Buffer.from(await file.arrayBuffer());
     const workbook = XLSX.read(buffer, { type: 'buffer' });
     const sheetName = workbook.SheetNames[0];
@@ -96,6 +105,15 @@ export async function POST(request: NextRequest) {
 
     if (rawRows.length === 0) {
       return NextResponse.json({ error: 'Excel 文件中没有数据' }, { status: 400 });
+    }
+
+    // 行数限制：单次最多 5000 行
+    const MAX_ROWS = 5000;
+    if (rawRows.length > MAX_ROWS) {
+      return NextResponse.json(
+        { error: `数据行数过多（${rawRows.length}行），单次最多支持 ${MAX_ROWS} 行。请分批上传。` },
+        { status: 400 }
+      );
     }
 
     // 获取实际表头并建立映射
