@@ -394,15 +394,17 @@ export default function QueryPage() {
               <div className="lg:hidden divide-y divide-gray-100">
                 {result.records.map((record, index) => (
                   <div key={record.id} className="p-4 space-y-2">
-                    <div className="flex justify-between items-start">
-                      <h3 className="text-sm font-medium text-slate-800 line-clamp-2 flex-1 mr-2">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-800 line-clamp-2">
                         <span className="text-gray-400 tabular-nums mr-1.5">{(result.page - 1) * result.page_size + index + 1}.</span>
                         {record.contract_name ?? '未命名合同'}
                       </h3>
-                      <span className="text-xs text-gray-400 whitespace-nowrap">项目投资金额（万元）</span>
-                      <span className="text-sm font-medium text-sky-600 whitespace-nowrap tabular-nums">
-                        {formatAmount(record.project_investment_amount)}
-                      </span>
+                      <p className="text-xs mt-1">
+                        <span className="text-gray-400">投资金额（万元）</span>
+                        <span className="text-sm font-medium text-sky-600 ml-2 tabular-nums">
+                          {formatAmount(record.project_investment_amount)}
+                        </span>
+                      </p>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                       <div>
