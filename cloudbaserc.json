@@ -1,0 +1,37 @@
+{
+  "envId": "{{envId}}",
+  "framework": {
+    "name": "nextjs",
+    "plugins": {
+      "server": {
+        "use": "@cloudbase/framework-plugin-function",
+        "inputs": {
+          "functionRootPath": ".next",
+          "functions": [
+            {
+              "name": "nextjs-server",
+              "timeout": 30,
+              "runtime": "Nodejs18.15",
+              "memory": 512,
+              "handler": "index.handler",
+              "installDependency": true,
+              "envVariables": {
+                "NEXT_PUBLIC_SUPABASE_URL": "{{SUPABASE_URL}}",
+                "SUPABASE_SERVICE_ROLE_KEY": "{{SUPABASE_KEY}}"
+              }
+            }
+          ]
+        }
+      },
+      "client": {
+        "use": "@cloudbase/framework-plugin-website",
+        "inputs": {
+          "buildCommand": "pnpm build",
+          "outputPath": ".next",
+          "cloudPath": "/",
+          "envVariables": {}
+        }
+      }
+    }
+  }
+}
